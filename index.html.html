@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>System Analysis &amp; Design — Panduan Prototaip FYP (Sem 3)</title>
+  <!-- Memuatkan Tailwind CSS untuk reka letak responsif dan moden -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Memuatkan fon Inter yang kemas dan mudah dibaca pada telefon -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            ink: '#0f1b2d',
+            bgSoft: '#f4f6f4',
+            orangeAccent: '#d9532f',
+            purpleAccent: '#6d3ee0',
+            blueAccent: '#0f66bd',
+            greenAccent: '#1e824c',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #f4f6f4;
+      color: #0f1b2d;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .view-section {
+      display: none;
+      animation: fadeIn 0.25s ease-out;
+    }
+    .view-section.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Animasi lembut untuk accordion langkah prototaip */
+    .step-content {
+      display: none;
+    }
+    .step-card.open .step-content {
+      display: block;
+    }
+    .step-card.open .step-chevron {
+      transform: rotate(180deg);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen pb-14">
+
+  <!-- Bekas Utama (Dioptimumkan untuk Telefon & Tablet/Desktop) -->
+  <div class="max-w-2xl mx-auto px-4 pt-3">
+
+    <!-- Bar Navigasi Pil Bernombor Melekat (Gaya Reka Bentuk A) -->
+    <header class="sticky top-0 z-40 bg-[#f4f6f4]/95 backdrop-blur-md py-3 border-b border-slate-200/70 mb-4">
+      <nav class="flex flex-wrap items-center gap-2 mb-3" aria-label="Navigasi Modul">
+        <button type="button" data-target="pengenalan" class="nav-pill inline-flex items-center gap-2 bg-white border border-slate-300 text-ink text-xs sm:text-sm font-bold py-1.5 pl-1.5 pr-3.5 rounded-full shadow-sm transition active:scale-95">
+          <span class="w-5 h-5 rounded-full bg-orangeAccent text-white text-[11px] font-extrabold flex items-center justify-center">1</span>
+          Pengenalan
+        </button>
+        <button type="button" data-target="model" class="nav-pill inline-flex items-center gap-2 bg-white border border-slate-300 text-ink text-xs sm:text-sm font-bold py-1.5 pl-1.5 pr-3.5 rounded-full shadow-sm transition active:scale-95">
+          <span class="w-5 h-5 rounded-full bg-purpleAccent text-white text-[11px] font-extrabold flex items-center justify-center">2</span>
+          Model
+        </button>
+        <button type="button" data-target="prototaip" class="nav-pill inline-flex items-center gap-2 bg-white border border-slate-300 text-ink text-xs sm:text-sm font-bold py-1.5 pl-1.5 pr-3.5 rounded-full shadow-sm transition active:scale-95">
+          <span class="w-5 h-5 rounded-full bg-blueAccent text-white text-[11px] font-extrabold flex items-center justify-center">3</span>
+          Prototaip
+        </button>
+        <button type="button" data-target="rubrik" class="nav-pill inline-flex items-center gap-2 bg-white border border-slate-300 text-ink text-xs sm:text-sm font-bold py-1.5 pl-1.5 pr-3.5 rounded-full shadow-sm transition active:scale-95">
+          <span class="w-5 h-5 rounded-full bg-greenAccent text-white text-[11px] font-extrabold flex items-center justify-center">4</span>
+          Rubrik
+        </button>
+      </nav>
+
+      <!-- Kawalan Mod & Butang Laman Utama -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="inline-flex bg-white border border-slate-300 rounded-full p-0.5 shadow-sm" role="group" aria-label="Pilih mod paparan">
+          <button type="button" id="modePanduan" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-ink text-white transition">
+            Panduan
+          </button>
+          <button type="button" id="modeSemak" class="px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-700 hover:text-ink transition">
+            Senarai Semak
+          </button>
+        </div>
+        <button type="button" id="btnHome" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-300 text-slate-600 hover:text-ink hover:border-ink transition">
+          Laman Utama
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================== 0. LAMAN UTAMA ===================== -->
+    <main id="view-utama" class="view-section active space-y-4">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- Jalur Warna Atas -->
+        <div class="h-1.5 w-full bg-gradient-to-r from-orangeAccent via-purpleAccent to-blueAccent"></div>
+        
+        <div class="p-5 sm:p-7">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
+            SAD Semester 3 • Projek Akhir Tahun (FYP)
+          </p>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink leading-tight mb-2">
+            System <span class="text-orangeAccent">Analysis</span> &amp; <span class="text-blueAccent">Design</span>
+          </h1>
+          <p class="text-sm sm:text-base text-slate-600 mb-5 leading-relaxed">
+            Panduan langkah demi langkah yang tersusun untuk membantu anda merancang, memilih model pembangunan dan membina prototaip projek FYP.
+          </p>
+
+          <!-- Bar Kemajuan Senarai Semak -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 mb-5">
+            <div class="flex items-center justify-between text-xs sm:text-sm font-bold mb-2">
+              <span class="text-slate-700">Kemajuan Senarai Semak FYP</span>
+              <span id="progressLabel" class="text-ink">0% siap</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="progressFill" class="h-full w-0 bg-gradient-to-r from-orangeAccent via-purpleAccent to-greenAccent rounded-full transition-all duration-300"></div>
+            </div>
+          </div>
+
+          <!-- Senarai Kad Modul Utama (Gaya Reka Bentuk A) -->
+          <div class="space-y-3 mb-6">
+            <button type="button" data-target="pengenalan" class="w-full text-left flex items-center gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-[#fff4ef] border border-[#f5cbb9] hover:border-orangeAccent transition active:scale-[0.99]">
+              <div class="w-10 h-10 rounded-xl bg-orangeAccent text-white font-extrabold text-base flex items-center justify-center shrink-0 shadow-sm">
+                1
+              </div>
+              <div class="flex-1">
+                <h2 class="text-sm sm:text-base font-bold text-ink">Pengenalan kepada FYP</h2>
+                <p class="text-xs sm:text-sm text-slate-600">Skop, pernyataan masalah, objektif dan sasaran pengguna projek.</p>
+              </div>
+              <span class="text-xl font-bold text-orangeAccent pr-1">›</span>
+            </button>
+
+            <button type="button" data-target="model" class="w-full text-left flex items-center gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-[#f5f0ff] border border-[#d9c9fc] hover:border-purpleAccent transition active:scale-[0.99]">
+              <div class="w-10 h-10 rounded-xl bg-purpleAccent text-white font-extrabold text-base flex items-center justify-center shrink-0 shadow-sm">
+                2
+              </div>
+              <div class="flex-1">
+                <h2 class="text-sm sm:text-base font-bold text-ink">Model Pembangunan Projek</h2>
+                <p class="text-xs sm:text-sm text-slate-600">Pilihan SDLC: Prototyping, Agile, Waterfall dan Iterative.</p>
+              </div>
+              <span class="text-xl font-bold text-purpleAccent pr-1">›</span>
+            </button>
+
+            <button type="button" data-target="prototaip" class="w-full text-left flex items-center gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-[#eef6ff] border border-[#c0dbf8] hover:border-blueAccent transition active:scale-[0.99]">
+              <div class="w-10 h-10 rounded-xl bg-blueAccent text-white font-extrabold text-base flex items-center justify-center shrink-0 shadow-sm">
+                3
+              </div>
+              <div class="flex-1">
+                <h2 class="text-sm sm:text-base font-bold text-ink">Pembinaan Prototaip FYP</h2>
+                <p class="text-xs sm:text-sm text-slate-600">Lakaran sketsa, wireframe, UI/UX mesra telefon dan ujian pengguna.</p>
+              </div>
+              <span class="text-xl font-bold text-blueAccent pr-1">›</span>
+            </button>
+          </div>
+
+          <!-- Butang Utama: Lihat Rubrik -->
+          <button type="button" data-target="rubrik" class="w-full py-3.5 px-6 rounded-full bg-ink hover:bg-slate-800 text-white text-base font-extrabold shadow-lg shadow-slate-900/15 transition active:scale-[0.98]">
+            Lihat Rubrik
+          </button>
+
+          <!-- Tag Pantas -->
+          <div class="flex flex-wrap justify-center gap-2 mt-4">
+            <button type="button" data-target="pengenalan" class="px-3 py-1 rounded-full bg-[#eaf1f8] text-[#2f435a] text-xs font-bold hover:bg-slate-200 transition">
+              Panduan Sem 3
+            </button>
+            <button type="button" data-target="prototaip" class="px-3 py-1 rounded-full bg-[#eaf1f8] text-[#2f435a] text-xs font-bold hover:bg-slate-200 transition">
+              Prototaip
+            </button>
+            <button type="button" data-target="model" class="px-3 py-1 rounded-full bg-[#eaf1f8] text-[#2f435a] text-xs font-bold hover:bg-slate-200 transition">
+              SDLC
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grid 2x2 Kad Berwarna (Laluan Pantas) -->
+      <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1">Laluan Pantas</p>
+        <h2 class="text-lg font-extrabold text-ink mb-4">4 Fasa Pembinaan Prototaip</h2>
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" data-target="pengenalan" class="text-left p-4 rounded-2xl bg-orangeAccent text-white shadow-sm hover:opacity-95 transition active:scale-95 flex flex-col justify-between min-h-[120px]">
+            <span class="text-xs font-extrabold opacity-90">1 •</span>
+            <div>
+              <div class="text-base font-extrabold leading-tight mb-1">Pengenalan</div>
+              <div class="text-xs opacity-90 leading-snug">Skop &amp; masalah utama.</div>
+            </div>
+          </button>
+          <button type="button" data-target="model" class="text-left p-4 rounded-2xl bg-purpleAccent text-white shadow-sm hover:opacity-95 transition active:scale-95 flex flex-col justify-between min-h-[120px]">
+            <span class="text-xs font-extrabold opacity-90">2 •</span>
+            <div>
+              <div class="text-base font-extrabold leading-tight mb-1">Model</div>
+              <div class="text-xs opacity-90 leading-snug">Pilih aliran SDLC sesuai.</div>
+            </div>
+          </button>
+          <button type="button" data-target="prototaip" class="text-left p-4 rounded-2xl bg-blueAccent text-white shadow-sm hover:opacity-95 transition active:scale-95 flex flex-col justify-between min-h-[120px]">
+            <span class="text-xs font-extrabold opacity-90">3 •</span>
+            <div>
+              <div class="text-base font-extrabold leading-tight mb-1">Prototaip</div>
+              <div class="text-xs opacity-90 leading-snug">Bina &amp; uji skrin utama.</div>
+            </div>
+          </button>
+          <button type="button" data-target="rubrik" class="text-left p-4 rounded-2xl bg-greenAccent text-white shadow-sm hover:opacity-95 transition active:scale-95 flex flex-col justify-between min-h-[120px]">
+            <span class="text-xs font-extrabold opacity-90">4 •</span>
+            <div>
+              <div class="text-base font-extrabold leading-tight mb-1">Rubrik</div>
+              <div class="text-xs opacity-90 leading-snug">Semak markah kendiri.</div>
+            </div>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===================== 1. PENGENALAN KEPADA FYP ===================== -->
+    <section id="view-pengenalan" class="view-section">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="h-1.5 w-full bg-orangeAccent"></div>
+        <div class="p-5 sm:p-7">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-orangeAccent mb-1">Fasa 1 • Asas Projek</p>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-ink mb-2">Pengenalan kepada FYP</h2>
+          <p class="text-sm sm:text-base text-slate-600 mb-5 leading-relaxed">
+            Sebelum melukis sebarang antaramuka, pastikan analisis awal sistem anda jelas supaya prototaip benar-benar menyelesaikan masalah pengguna.
+          </p>
+
+          <div class="bg-[#fff4ef] border-l-4 border-orangeAccent rounded-r-2xl p-4 mb-5 text-sm text-ink leading-relaxed">
+            <strong class="font-bold">Tip Penting Sem 3:</strong> Pilih tajuk FYP yang realistik. Fokus pada satu masalah khusus yang boleh direka bentuk dan diuji dalam tempoh satu semester.
+          </div>
+
+          <h3 class="text-base font-bold text-ink mb-3">Elemen Wajib dalam Analisis Awal</h3>
+          <div class="space-y-3 mb-6">
+            <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50">
+              <h4 class="text-sm font-bold text-ink mb-1">1. Pernyataan Masalah</h4>
+              <p class="text-sm text-slate-600">Nyatakan isu semasa yang berlaku, siapa yang terkesan dan mengapa proses manual atau sistem lama perlu diperbaiki.</p>
+            </div>
+            <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50">
+              <h4 class="text-sm font-bold text-ink mb-1">2. Objektif Projek</h4>
+              <p class="text-sm text-slate-600">Sediakan 3 hingga 4 objektif yang jelas dan boleh diukur: mengenal pasti keperluan, mereka bentuk, membina prototaip dan menilai kebolehgunaan.</p>
+            </div>
+            <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50">
+              <h4 class="text-sm font-bold text-ink mb-1">3. Skop Sistem</h4>
+              <p class="text-sm text-slate-600">Tentukan pengguna sasaran (contoh: pelajar, pensyarah, pentadbir) serta senaraikan fungsi yang termasuk dan tidak termasuk.</p>
+            </div>
+            <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50">
+              <h4 class="text-sm font-bold text-ink mb-1">4. Kajian Sistem Sedia Ada</h4>
+              <p class="text-sm text-slate-600">Bandingkan sekurang-kurangnya 2 aplikasi atau sistem serupa untuk menunjukkan penambahbaikan yang anda tawarkan.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button type="button" data-target="utama" class="py-3 px-5 rounded-full border-2 border-ink text-ink font-bold text-sm hover:bg-slate-100 transition">
+              ← Laman Utama
+            </button>
+            <button type="button" data-target="model" class="flex-1 py-3 px-5 rounded-full bg-ink text-white font-bold text-sm hover:bg-slate-800 shadow-md transition">
+              Seterusnya: Model Pembangunan →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 2. MODEL PEMBANGUNAN PROJEK ===================== -->
+    <section id="view-model" class="view-section">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="h-1.5 w-full bg-purpleAccent"></div>
+        <div class="p-5 sm:p-7">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-purpleAccent mb-1">Fasa 2 • Metodologi SDLC</p>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-ink mb-2">Model Pembangunan Projek</h2>
+          <p class="text-sm sm:text-base text-slate-600 mb-4 leading-relaxed">
+            Tekan setiap tab di bawah untuk membandingkan model SDLC dan memilih aliran kerja yang paling sesuai untuk projek FYP anda.
+          </p>
+
+          <!-- Tab Model SDLC -->
+          <div class="flex flex-wrap gap-2 mb-4" role="tablist" aria-label="Pilihan model SDLC">
+            <button type="button" data-model="prototyping" class="model-tab px-4 py-2 rounded-full text-xs sm:text-sm font-bold border border-purpleAccent bg-purpleAccent text-white transition">
+              Prototyping
+            </button>
+            <button type="button" data-model="agile" class="model-tab px-4 py-2 rounded-full text-xs sm:text-sm font-bold border border-slate-300 bg-slate-50 text-ink hover:border-purpleAccent transition">
+              Agile
+            </button>
+            <button type="button" data-model="waterfall" class="model-tab px-4 py-2 rounded-full text-xs sm:text-sm font-bold border border-slate-300 bg-slate-50 text-ink hover:border-purpleAccent transition">
+              Waterfall
+            </button>
+            <button type="button" data-model="iterative" class="model-tab px-4 py-2 rounded-full text-xs sm:text-sm font-bold border border-slate-300 bg-slate-50 text-ink hover:border-purpleAccent transition">
+              Iterative
+            </button>
+          </div>
+
+          <!-- Paparan Perincian Model (Diisi melalui JS) -->
+          <div id="modelDetailBox" class="rounded-2xl border border-[#d9c9fc] bg-[#faf8ff] p-4 sm:p-5 mb-6">
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button type="button" data-target="pengenalan" class="py-3 px-5 rounded-full border-2 border-ink text-ink font-bold text-sm hover:bg-slate-100 transition">
+              ← Pengenalan
+            </button>
+            <button type="button" data-target="prototaip" class="flex-1 py-3 px-5 rounded-full bg-ink text-white font-bold text-sm hover:bg-slate-800 shadow-md transition">
+              Seterusnya: Pembinaan Prototaip →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 3. PEMBINAAN PROTOTAIP FYP ===================== -->
+    <section id="view-prototaip" class="view-section">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="h-1.5 w-full bg-blueAccent"></div>
+        <div class="p-5 sm:p-7">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-blueAccent mb-1">Fasa 3 • Reka Bentuk &amp; Ujian</p>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-ink mb-2">Pembinaan Prototaip FYP</h2>
+          <p class="text-sm sm:text-base text-slate-600 mb-5 leading-relaxed">
+            Tekan setiap langkah untuk membuka panduan praktikal daripada lakaran kasar sehingga ujian bersama pengguna.
+          </p>
+
+          <!-- Accordion Langkah Prototaip -->
+          <div class="space-y-3 mb-5">
+            <div class="step-card open border border-slate-200 rounded-2xl overflow-hidden bg-white">
+              <button type="button" class="step-header w-full flex items-center justify-between p-4 bg-[#f5f9ff] text-left font-bold text-sm sm:text-base text-ink">
+                <span>Langkah 1: Lakaran Sketsa (Low-Fidelity)</span>
+                <span class="step-chevron text-blueAccent transition-transform duration-200">▾</span>
+              </button>
+              <div class="step-content p-4 text-sm text-slate-700 border-t border-slate-200 leading-relaxed">
+                Lukis aliran skrin utama di atas kertas terlebih dahulu: skrin log masuk, papan pemuka, borang input dan paparan hasil. Pastikan laluan pengguna ringkas dan tidak memeningkan.
+              </div>
+            </div>
+
+            <div class="step-card border border-slate-200 rounded-2xl overflow-hidden bg-white">
+              <button type="button" class="step-header w-full flex items-center justify-between p-4 bg-[#f5f9ff] text-left font-bold text-sm sm:text-base text-ink">
+                <span>Langkah 2: Wireframe &amp; Peta Aliran Pengguna</span>
+                <span class="step-chevron text-blueAccent transition-transform duration-200">▾</span>
+              </button>
+              <div class="step-content p-4 text-sm text-slate-700 border-t border-slate-200 leading-relaxed">
+                Pindahkan lakaran ke alat digital (seperti Figma atau Canva) menggunakan susunan asas untuk menguji hierarki maklumat, saiz butang telefon dan kedudukan menu.
+              </div>
+            </div>
+
+            <div class="step-card border border-slate-200 rounded-2xl overflow-hidden bg-white">
+              <button type="button" class="step-header w-full flex items-center justify-between p-4 bg-[#f5f9ff] text-left font-bold text-sm sm:text-base text-ink">
+                <span>Langkah 3: Antaramuka Interaktif (High-Fidelity)</span>
+                <span class="step-chevron text-blueAccent transition-transform duration-200">▾</span>
+              </button>
+              <div class="step-content p-4 text-sm text-slate-700 border-t border-slate-200 leading-relaxed">
+                Gunakan warna konsisten, fon yang mudah dibaca (sekurang-kurangnya 14px–16px untuk teks isi), dan sambungkan butang utama supaya aliran boleh ditekan semasa pembentangan.
+              </div>
+            </div>
+
+            <div class="step-card border border-slate-200 rounded-2xl overflow-hidden bg-white">
+              <button type="button" class="step-header w-full flex items-center justify-between p-4 bg-[#f5f9ff] text-left font-bold text-sm sm:text-base text-ink">
+                <span>Langkah 4: Ujian Kebolehgunaan Ringkas</span>
+                <span class="step-chevron text-blueAccent transition-transform duration-200">▾</span>
+              </button>
+              <div class="step-content p-4 text-sm text-slate-700 border-t border-slate-200 leading-relaxed">
+                Minta 3–5 rakan mencuba tugasan utama tanpa sebarang tunjuk ajar. Perhatikan bahagian yang mengelirukan mereka dan lakukan penambahbaikan sebelum dinilai.
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-[#eef6ff] border-l-4 border-blueAccent rounded-r-2xl p-4 mb-6 text-sm text-ink leading-relaxed">
+            <strong class="font-bold">Semakan Cepat Mesra Telefon:</strong> Pastikan butang mudah dicapai ibu jari, jarak antara elemen selesa dan tiada tatalan mendatar.
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button type="button" data-target="model" class="py-3 px-5 rounded-full border-2 border-ink text-ink font-bold text-sm hover:bg-slate-100 transition">
+              ← Model Pembangunan
+            </button>
+            <button type="button" data-target="rubrik" class="flex-1 py-3 px-5 rounded-full bg-ink text-white font-bold text-sm hover:bg-slate-800 shadow-md transition">
+              Lihat Rubrik →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 4. RUBRIK INTERAKTIF ===================== -->
+    <section id="view-rubrik" class="view-section">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="h-1.5 w-full bg-greenAccent"></div>
+        <div class="p-5 sm:p-7">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-greenAccent mb-1">Fasa 4 • Penilaian</p>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-ink mb-2">Rubrik Pembinaan Prototaip FYP</h2>
+          <p class="text-sm sm:text-base text-slate-600 mb-5 leading-relaxed">
+            Pilih tahap pencapaian (1 hingga 4) bagi setiap kriteria di bawah untuk menganggar markah prototaip anda daripada 100%.
+          </p>
+
+          <!-- Senarai Kriteria Rubrik (Diisi melalui JS) -->
+          <div id="rubricList" class="space-y-3 mb-5"></div>
+
+          <!-- Ringkasan Skor -->
+          <div class="bg-ink text-white rounded-2xl p-5 text-center shadow-md mb-6">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Anggaran Markah Keseluruhan</p>
+            <div id="totalScore" class="text-4xl font-extrabold tracking-tight mb-1">75 / 100</div>
+            <p id="scoreBand" class="text-sm font-semibold text-amber-300">Tahap Baik — Tambah baik sedikit lagi sebelum hantar</p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button type="button" id="resetRubric" class="py-3 px-5 rounded-full border-2 border-ink text-ink font-bold text-sm hover:bg-slate-100 transition">
+              Tetap Semula Skor
+            </button>
+            <button type="button" data-target="utama" class="flex-1 py-3 px-5 rounded-full bg-ink text-white font-bold text-sm hover:bg-slate-800 shadow-md transition">
+              Kembali ke Laman Utama
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== MOD SENARAI SEMAK ===================== -->
+    <section id="view-semak" class="view-section">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="h-1.5 w-full bg-greenAccent"></div>
+        <div class="p-5 sm:p-7">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-greenAccent mb-1">Mod Semakan Kendiri</p>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-ink mb-2">Senarai Semak Prototaip FYP</h2>
+          <p class="text-sm sm:text-base text-slate-600 mb-5 leading-relaxed">
+            Tandakan setiap tugasan yang sudah anda selesaikan. Kemajuan disimpan secara automatik pada pelayar anda.
+          </p>
+
+          <div id="checklistContainer" class="space-y-2.5 mb-6"></div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button type="button" id="resetChecklist" class="py-3 px-5 rounded-full border-2 border-ink text-ink font-bold text-sm hover:bg-slate-100 transition">
+              Kosongkan Tanda
+            </button>
+            <button type="button" id="backToPanduan" class="flex-1 py-3 px-5 rounded-full bg-ink text-white font-bold text-sm hover:bg-slate-800 shadow-md transition">
+              Kembali ke Panduan
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Notifikasi Toast Ringkas (Menggantikan alert()) -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 left-1/2 -translate-x-1/2 translate-y-16 opacity-0 pointer-events-none bg-ink text-white text-sm font-semibold px-5 py-2.5 rounded-full shadow-xl transition-all duration-300 z-50 whitespace-nowrap"></div>
+
+  <script>
+    (function () {
+      const views = {
+        utama: document.getElementById('view-utama'),
+        pengenalan: document.getElementById('view-pengenalan'),
+        model: document.getElementById('view-model'),
+        prototaip: document.getElementById('view-prototaip'),
+        rubrik: document.getElementById('view-rubrik'),
+        semak: document.getElementById('view-semak')
+      };
+
+      const navPills = document.querySelectorAll('.nav-pill');
+      const modePanduanBtn = document.getElementById('modePanduan');
+      const modeSemakBtn = document.getElementById('modeSemak');
+      const toastEl = document.getElementById('toast');
+      let toastTimer;
+
+      // Papar notifikasi ringkas tanpa menggunakan alert()
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('translate-y-16', 'opacity-0');
+        toastEl.classList.add('translate-y-0', 'opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add('translate-y-16', 'opacity-0');
+          toastEl.classList.remove('translate-y-0', 'opacity-100');
+        }, 2200);
+      }
+
+      // Tukar paparan halaman aktif
+      function navigate(target) {
+        if (!views[target]) return;
+
+        Object.values(views).forEach(v => v.classList.remove('active'));
+        views[target].classList.add('active');
+
+        navPills.forEach(p => {
+          const isActive = p.dataset.target === target;
+          p.classList.toggle('bg-ink', isActive);
+          p.classList.toggle('text-white', isActive);
+          p.classList.toggle('border-ink', isActive);
+          p.classList.toggle('bg-white', !isActive);
+          p.classList.toggle('text-ink', !isActive);
+          p.classList.toggle('border-slate-300', !isActive);
+        });
+
+        const inSemak = target === 'semak';
+        modePanduanBtn.classList.toggle('bg-ink', !inSemak);
+        modePanduanBtn.classList.toggle('text-white', !inSemak);
+        modePanduanBtn.classList.toggle('text-slate-700', inSemak);
+
+        modeSemakBtn.classList.toggle('bg-ink', inSemak);
+        modeSemakBtn.classList.toggle('text-white', inSemak);
+        modeSemakBtn.classList.toggle('text-slate-700', !inSemak);
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Sambung semua butang navigasi
+      document.querySelectorAll('[data-target]').forEach(btn => {
+        btn.addEventListener('click', () => navigate(btn.dataset.target));
+      });
+
+      document.getElementById('btnHome').addEventListener('click', () => navigate('utama'));
+      modePanduanBtn.addEventListener('click', () => navigate('utama'));
+      modeSemakBtn.addEventListener('click', () => navigate('semak'));
+      document.getElementById('backToPanduan').addEventListener('click', () => navigate('utama'));
+
+      // ===================== DATA & LOGIK MODEL SDLC =====================
+      const models = {
+        prototyping: {
+          title: 'Model Prototyping',
+          summary: 'Membina versi awal sistem secara pantas untuk mendapatkan maklum balas pengguna dan penyelia sebelum pembangunan penuh.',
+          pros: ['Mengurangkan risiko salah faham keperluan.', 'Pengguna dapat melihat dan mencuba rupa sebenar sistem lebih awal.'],
+          cons: ['Skop boleh membesar jika perubahan tidak dikawal.', 'Dokumentasi kadang-kadang terabai jika tergesa-gesa.'],
+          fit: 'Sangat sesuai untuk pelajar Sem 3 yang sedang menghasilkan prototaip FYP.'
+        },
+        agile: {
+          title: 'Model Agile',
+          summary: 'Pembangunan dilakukan dalam pusingan pendek (sprint) dengan penambahbaikan berterusan setiap minggu.',
+          pros: ['Fleksibel terhadap perubahan keperluan.', 'Kemajuan boleh ditunjukkan setiap minggu semasa perjumpaan penyelia.'],
+          cons: ['Memerlukan disiplin jadual yang tinggi.', 'Kurang sesuai jika ahli kumpulan jarang berkomunikasi.'],
+          fit: 'Sesuai untuk projek FYP yang mempunyai banyak fungsi dan semakan berkala.'
+        },
+        waterfall: {
+          title: 'Model Waterfall',
+          summary: 'Aliran berturutan dari analisis, reka bentuk, pembinaan, ujian hingga penyenggaraan tanpa berpatah balik dengan kerap.',
+          pros: ['Struktur jelas dan mudah didokumentasikan.', 'Sesuai untuk jadual peperiksaan atau tugasan yang ketat.'],
+          cons: ['Sukar diubah apabila sudah masuk fasa pembinaan.', 'Masalah reka bentuk biasanya hanya dikesan di peringkat akhir.'],
+          fit: 'Sesuai untuk sistem berskala kecil yang keperluannya sudah muktamad dari awal.'
+        },
+        iterative: {
+          title: 'Model Iterative',
+          summary: 'Sistem dibina secara berperingkat — setiap pusingan menambah fungsi baharu dan memperbaiki versi sebelumnya.',
+          pros: ['Versi berfungsi dapat dihasilkan lebih cepat.', 'Risiko besar boleh diuji dan diselesaikan pada pusingan awal.'],
+          cons: ['Memerlukan perancangan seni bina sistem yang kemas dari awal.', 'Proses pengurusan versi perlu tersusun.'],
+          fit: 'Sesuai jika anda ingin membina modul teras dahulu sebelum menambah ciri sokongan.'
+        }
+      };
+
+      const modelDetailBox = document.getElementById('modelDetailBox');
+      const modelTabs = document.querySelectorAll('.model-tab');
+
+      function renderModel(key) {
+        const m = models[key];
+        modelDetailBox.innerHTML = `
+          <h3 class="text-lg font-extrabold text-purpleAccent mb-1">${m.title}</h3>
+          <p class="text-sm text-slate-700 leading-relaxed mb-4">${m.summary}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+            <div class="bg-white border border-slate-200 rounded-xl p-3.5">
+              <strong class="block text-sm text-ink mb-1.5">Kelebihan</strong>
+              <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm text-slate-600">
+                ${m.pros.map(item => `<li>${item}</li>`).join('')}
+              </ul>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl p-3.5">
+              <strong class="block text-sm text-ink mb-1.5">Cabaran</strong>
+              <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm text-slate-600">
+                ${m.cons.map(item => `<li>${item}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+          <div class="bg-[#f3eeff] border-l-4 border-purpleAccent rounded-r-xl p-3 text-xs sm:text-sm text-ink">
+            <strong>Kesesuaian FYP:</strong> ${m.fit}
+          </div>
+        `;
+      }
+
+      modelTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          modelTabs.forEach(t => {
+            t.classList.remove('bg-purpleAccent', 'text-white', 'border-purpleAccent');
+            t.classList.add('bg-slate-50', 'text-ink', 'border-slate-300');
+          });
+          tab.classList.add('bg-purpleAccent', 'text-white', 'border-purpleAccent');
+          tab.classList.remove('bg-slate-50', 'text-ink', 'border-slate-300');
+          renderModel(tab.dataset.model);
+        });
+      });
+      renderModel('prototyping');
+
+      // ===================== ACCORDION LANGKAH PROTOTAIP =====================
+      document.querySelectorAll('.step-header').forEach(btn => {
+        btn.addEventListener('click', () => {
+          btn.parentElement.classList.toggle('open');
+        });
+      });
+
+      // ===================== KALKULATOR RUBRIK INTERAKTIF =====================
+      const rubricCriteria = [
+        { id: 'analisis', title: '1. Analisis Masalah & Skop FYP', weight: 25, desc: 'Kejelasan pernyataan masalah, objektif dan sasaran pengguna.' },
+        { id: 'model', title: '2. Pemilihan Model & Reka Bentuk', weight: 25, desc: 'Kesesuaian model SDLC, aliran sistem dan struktur navigasi.' },
+        { id: 'prototaip', title: '3. Kualiti & Fungsi Prototaip', weight: 30, desc: 'Antaramuka kemas, mesra telefon dan butang/aliran utama berfungsi.' },
+        { id: 'bentang', title: '4. Dokumentasi & Pembentangan', weight: 20, desc: 'Kebolehan menerangkan keputusan reka bentuk dengan jelas dan teratur.' }
+      ];
+
+      const rubricScores = { analisis: 3, model: 3, prototaip: 3, bentang: 3 };
+      const rubricList = document.getElementById('rubricList');
+      const totalScoreEl = document.getElementById('totalScore');
+      const scoreBandEl = document.getElementById('scoreBand');
+
+      function updateRubricTotal() {
+        let total = 0;
+        rubricCriteria.forEach(c => {
+          total += (rubricScores[c.id] / 4) * c.weight;
+        });
+        const rounded = Math.round(total);
+        totalScoreEl.textContent = `${rounded} / 100`;
+
+        if (rounded >= 85) {
+          scoreBandEl.textContent = 'Cemerlang — Sedia untuk penilaian & pembentangan';
+          scoreBandEl.className = 'text-sm font-semibold text-emerald-300';
+        } else if (rounded >= 70) {
+          scoreBandEl.textContent = 'Tahap Baik — Tambah baik sedikit lagi sebelum hantar';
+          scoreBandEl.className = 'text-sm font-semibold text-amber-300';
+        } else {
+          scoreBandEl.textContent = 'Perlu Penambahbaikan — Semak semula kriteria yang rendah';
+          scoreBandEl.className = 'text-sm font-semibold text-rose-300';
+        }
+      }
+
+      function renderRubric() {
+        rubricList.innerHTML = rubricCriteria.map(c => {
+          const level = rubricScores[c.id];
+          const mark = ((level / 4) * c.weight).toFixed(1).replace('.0', '');
+          return `
+            <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/70">
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div>
+                  <h3 class="text-sm sm:text-base font-bold text-ink">${c.title}</h3>
+                  <p class="text-xs text-slate-600">${c.desc}</p>
+                </div>
+                <span class="shrink-0 bg-[#eaf8f0] text-greenAccent text-xs font-extrabold px-2.5 py-1 rounded-full">
+                  ${mark} / ${c.weight}%
+                </span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                ${[1, 2, 3, 4].map(n => {
+                  const labels = { 1: '1 • Lemah', 2: '2 • Asas', 3: '3 • Baik', 4: '4 • Cemerlang' };
+                  const activeCls = level === n
+                    ? 'bg-greenAccent border-greenAccent text-white shadow-sm'
+                    : 'bg-white border-slate-300 text-ink hover:border-greenAccent';
+                  return `<button type="button" data-crit="${c.id}" data-lvl="${n}" class="level-btn py-2 px-2 rounded-xl border text-xs font-bold transition ${activeCls}">${labels[n]}</button>`;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        rubricList.querySelectorAll('.level-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            rubricScores[btn.dataset.crit] = Number(btn.dataset.lvl);
+            renderRubric();
+            updateRubricTotal();
+          });
+        });
+
+        updateRubricTotal();
+      }
+
+      document.getElementById('resetRubric').addEventListener('click', () => {
+        rubricCriteria.forEach(c => { rubricScores[c.id] = 3; });
+        renderRubric();
+        showToast('Skor rubrik telah ditetapkan semula.');
+      });
+
+      renderRubric();
+
+      // ===================== SENARAI SEMAK KEMAJUAN (LocalStorage) =====================
+      const checklistItems = [
+        'Tulis pernyataan masalah dan 3 objektif FYP yang boleh diukur.',
+        'Tetapkan skop sistem dan kenal pasti jenis pengguna utama.',
+        'Pilih satu model SDLC (contoh: Prototyping) dan jelaskan sebabnya.',
+        'Lukis lakaran sketsa atau wireframe bagi semua skrin utama.',
+        'Bina prototaip interaktif yang mesra telefon dan mudah dibaca.',
+        'Lakukan ujian kebolehgunaan ringkas dengan 3–5 rakan.',
+        'Semak anggaran markah menggunakan Rubrik sebelum pembentangan.'
+      ];
+
+      const STORAGE_KEY = 'sad_sem3_fyp_checklist_v1';
+      let checkedState = [];
+      try {
+        checkedState = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch (e) {
+        checkedState = [];
+      }
+      if (!Array.isArray(checkedState) || checkedState.length !== checklistItems.length) {
+        checkedState = checklistItems.map(() => false);
+      }
+
+      const checklistContainer = document.getElementById('checklistContainer');
+      const progressLabel = document.getElementById('progressLabel');
+      const progressFill = document.getElementById('progressFill');
+
+      function updateProgress() {
+        const doneCount = checkedState.filter(Boolean).length;
+        const pct = Math.round((doneCount / checklistItems.length) * 100);
+        progressLabel.textContent = `${pct}% siap (${doneCount}/${checklistItems.length})`;
+        progressFill.style.width = `${pct}%`;
+      }
+
+      function renderChecklist() {
+        checklistContainer.innerHTML = checklistItems.map((text, idx) => {
+          const isDone = checkedState[idx];
+          return `
+            <label for="chk-${idx}" class="flex items-start gap-3 p-3.5 rounded-2xl border cursor-pointer transition ${isDone ? 'bg-[#eaf8f0] border-[#9dd4b5]' : 'bg-white border-slate-200 hover:border-slate-300'}">
+              <input type="checkbox" id="chk-${idx}" data-idx="${idx}" ${isDone ? 'checked' : ''} class="mt-0.5 w-5 h-5 accent-greenAccent rounded shrink-0 cursor-pointer" />
+              <span class="text-sm text-ink leading-snug ${isDone ? 'line-through text-slate-500' : ''}">${text}</span>
+            </label>
+          `;
+        }).join('');
+
+        checklistContainer.querySelectorAll('input[type="checkbox"]').forEach(input => {
+          input.addEventListener('change', () => {
+            const idx = Number(input.dataset.idx);
+            checkedState[idx] = input.checked;
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedState));
+            } catch (e) {
+              // Abaikan ralat jika storan pelayar disekat
+            }
+            renderChecklist();
+          });
+        });
+
+        updateProgress();
+      }
+
+      document.getElementById('resetChecklist').addEventListener('click', () => {
+        checkedState = checklistItems.map(() => false);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedState));
+        } catch (e) {
+          // Abaikan ralat storan
+        }
+        renderChecklist();
+        showToast('Senarai semak telah dikosongkan.');
+      });
+
+      renderChecklist();
+    })();
+  </script>
+</body>
+</html>
